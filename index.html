@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Operational Compass — Rederiving Arithmetic from e and tan(x)</title>
+<meta name="description" content="A geometric framework connecting zero, complex numbers, e, and tan(x) to derive the entire tower of arithmetic operations and rederive calculus from rotation.">
+<meta property="og:title" content="The Operational Compass">
+<meta property="og:description" content="What if 0 is not empty, but a mesh of complex numbers — and all of arithmetic emerges from a single rotation?">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,300;0,400;0,700;1,300;1,400&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,700;1,300&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&display=swap');
+
+:root {
+  --bg: #03040a;
+  --surface: #070810;
+  --surface2: #0a0b14;
+  --border: #12131e;
+  --border2: #1a1b2e;
+  --gold: #e2b84a;
+  --gold-dim: #6b5420;
+  --gold-pale: #c9a060;
+  --gold-glow: rgba(226,184,74,0.2);
+  --cyan: #2ed8b4;
+  --cyan-dim: rgba(46,216,180,0.15);
+  --rose: #f0607c;
+  --rose-dim: rgba(240,96,124,0.15);
+  --violet: #a882f0;
+  --green: #5ed48a;
+  --white: #e8e3d8;
+  --white-dim: #8a867c;
+  --muted: #2e2e44;
+  --mid: #4a4a64;
+  --new: #2ed8b4;
+  --known: #a882f0;
+  --max-width: 860px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 19px;
+  line-height: 1.8;
+  overflow-x: hidden;
+}
+
+/* ── Noise texture overlay ── */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:1000;
+  opacity:0.4;
+}
+
+/* ── Hero ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 4rem 2rem;
+  position: relative;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.35;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+}
+
+.hero-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 2rem;
+  animation: fadeUp 1s ease both;
+}
+
+h1.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 300;
+  font-size: clamp(2.8rem, 7vw, 5.5rem);
+  line-height: 1.05;
+  color: var(--gold);
+  text-shadow: 0 0 60px var(--gold-glow), 0 0 120px rgba(226,184,74,0.1);
+  margin-bottom: 1.5rem;
+  animation: fadeUp 1s ease 0.15s both;
+  letter-spacing: -0.01em;
+}
+
+.hero-sub {
+  font-family: 'Crimson Pro', serif;
+  font-size: 1.3rem;
+  font-style: italic;
+  color: var(--white-dim);
+  margin-bottom: 3rem;
+  line-height: 1.6;
+  animation: fadeUp 1s ease 0.3s both;
+}
+
+.hero-meta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  text-transform: uppercase;
+  animation: fadeUp 1s ease 0.45s both;
+}
+
+.hero-meta a {
+  color: var(--gold-dim);
+  text-decoration: none;
+  border-bottom: 1px solid var(--gold-dim);
+  padding-bottom: 1px;
+  transition: color 0.2s;
+}
+.hero-meta a:hover { color: var(--gold); }
+
+.scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  text-transform: uppercase;
+  animation: pulse 2s ease infinite;
+}
+
+/* ── Layout ── */
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* ── Sections ── */
+section {
+  padding: 6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+section:last-of-type { border-bottom: none; }
+
+.section-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.section-tag::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border2);
+}
+
+h2 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 400;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  color: var(--gold);
+  line-height: 1.15;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 1.35rem;
+  color: var(--gold-pale);
+  margin: 3rem 0 1rem;
+}
+
+p { margin-bottom: 1.4rem; color: var(--white); }
+p:last-child { margin-bottom: 0; }
+
+em { font-style: italic; color: var(--white); }
+strong { font-weight: 400; color: var(--gold-pale); }
+
+/* ── Badge system ── */
+.badge {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.2em 0.6em;
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-left: 0.4em;
+}
+
+.badge-new {
+  background: rgba(46,216,180,0.12);
+  color: var(--cyan);
+  border: 1px solid rgba(46,216,180,0.3);
+}
+
+.badge-known {
+  background: rgba(168,130,240,0.12);
+  color: var(--violet);
+  border: 1px solid rgba(168,130,240,0.3);
+}
+
+.badge-conjecture {
+  background: rgba(240,96,124,0.1);
+  color: var(--rose);
+  border: 1px solid rgba(240,96,124,0.3);
+}
+
+/* ── Pull quotes ── */
+blockquote {
+  margin: 3rem 0;
+  padding: 2rem 2.5rem;
+  border-left: 3px solid var(--gold);
+  background: var(--surface);
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--gold-pale);
+  line-height: 1.6;
+  position: relative;
+}
+
+blockquote::before {
+  content: '"';
+  position: absolute;
+  top: -0.2rem;
+  left: 1.5rem;
+  font-size: 4rem;
+  color: var(--gold-dim);
+  font-family: 'Playfair Display', serif;
+  line-height: 1;
+}
+
+/* ── Math display ── */
+.math-block {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-left: 3px solid var(--gold-dim);
+  padding: 1.5rem 2rem;
+  margin: 2rem 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.9rem;
+  color: var(--gold-pale);
+  overflow-x: auto;
+  line-height: 2;
+}
+
+.math-block .comment {
+  color: var(--mid);
+  font-size: 0.75rem;
+  margin-top: 0.3rem;
+}
+
+/* ── Canvas embeds ── */
+.viz-block {
+  position: relative;
+  width: 100vw;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 100vh;
+  margin: 5rem 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border2);
+  border-bottom: 1px solid var(--border2);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.viz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 1.8rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+  flex-shrink: 0;
+  z-index: 2;
+}
+
+.viz-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+}
+
+.viz-badge { }
+
+.viz-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.viz-caption {
+  padding: 0.7rem 1.8rem;
+  border-top: 1px solid var(--border);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--mid);
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+  background: var(--surface2);
+}
+
+canvas.viz {
+  background: var(--bg);
+  display: block;
+  flex: 1;
+  width: 100% !important;
+  height: 0 !important;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  cursor: grab;
+}
+canvas.viz:active {
+  cursor: grabbing;
+}
+
+canvas.viz:last-child {
+  border-bottom: none;
+}
+
+/* ── Annotation table ── */
+.op-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2rem 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem;
+}
+
+.op-table th {
+  text-align: left;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border2);
+  color: var(--gold-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+.op-table td {
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--white-dim);
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.op-table td:first-child { color: var(--gold-pale); }
+.op-table tr:last-child td { border-bottom: none; }
+.op-table tr:hover td { background: var(--surface); }
+
+/* ── Prior art box ── */
+.prior-art {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-top: 3px solid var(--violet);
+  padding: 1.5rem 2rem;
+  margin: 2.5rem 0;
+}
+
+.prior-art-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--violet);
+  margin-bottom: 1rem;
+}
+
+.prior-art p {
+  font-size: 0.9rem;
+  color: var(--white-dim);
+  margin-bottom: 0.6rem;
+  line-height: 1.6;
+}
+
+.prior-art a {
+  color: var(--violet);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(168,130,240,0.3);
+}
+.prior-art a:hover { color: #c4a8ff; }
+
+/* ── New contribution box ── */
+.new-contribution {
+  background: rgba(46,216,180,0.04);
+  border: 1px solid rgba(46,216,180,0.2);
+  border-top: 3px solid var(--cyan);
+  padding: 1.5rem 2rem;
+  margin: 2.5rem 0;
+}
+
+.new-contribution-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 1rem;
+}
+
+.new-contribution p {
+  font-size: 0.9rem;
+  color: var(--white-dim);
+  line-height: 1.6;
+  margin-bottom: 0.6rem;
+}
+
+/* ── Footer ── */
+footer {
+  padding: 4rem 2rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  background: var(--surface);
+}
+
+.footer-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  color: var(--gold-dim);
+  margin-bottom: 1.5rem;
+  font-style: italic;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+
+.footer-links a {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--mid);
+  text-decoration: none;
+  border-bottom: 1px solid var(--muted);
+  padding-bottom: 2px;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.footer-links a:hover { color: var(--gold); border-color: var(--gold); }
+
+.footer-copy {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
+/* ── TOC ── */
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  padding: 2rem;
+  margin: 3rem 0;
+}
+
+.toc-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 1.2rem;
+}
+
+.toc ol {
+  list-style: none;
+  counter-reset: toc;
+}
+
+.toc li {
+  counter-increment: toc;
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.toc li:last-child { border-bottom: none; }
+
+.toc li::before {
+  content: counter(toc, decimal-leading-zero);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--gold-dim);
+  flex-shrink: 0;
+}
+
+.toc a {
+  font-size: 0.95rem;
+  color: var(--white-dim);
+  text-decoration: none;
+  transition: color 0.2s;
+  font-family: 'Crimson Pro', serif;
+}
+
+.toc a:hover { color: var(--gold); }
+
+/* ── Animations ── */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+@keyframes pulse {
+  0%,100% { opacity:0.3; }
+  50% { opacity:0.8; }
+}
+
+/* ── Callout ── */
+.callout {
+  display: flex;
+  gap: 1rem;
+  padding: 1.2rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  margin: 2rem 0;
+  align-items: flex-start;
+}
+
+.callout-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.callout-text {
+  font-size: 0.9rem;
+  color: var(--white-dim);
+  line-height: 1.6;
+}
+
+.callout-text strong { color: var(--gold-pale); font-weight: 400; }
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  section { padding: 4rem 0; }
+  .viz-body { padding: 0.8rem; }
+  .math-block { font-size: 0.8rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HERO ══════════════════════════════════════════════════════════════════ -->
+<div class="hero">
+  <canvas class="hero-canvas" id="heroCanvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-tag">Mathematical Framework · 2026</div>
+    <h1 class="hero-title">The Operational Compass</h1>
+    <p class="hero-sub">
+      What if zero is not empty — but a mesh of complex numbers?<br>
+      And all of arithmetic emerges from a single rotation around <em>e</em>?
+    </p>
+    <div class="hero-meta">
+      By Pratik &nbsp;·&nbsp;
+      <a href="https://github.com/prat8897/CalculusAndE" target="_blank">GitHub</a>
+      &nbsp;·&nbsp; March 2025
+    </div>
+  </div>
+  <div class="scroll-hint">↓ scroll to begin</div>
+</div>
+
+<!-- ══ MAIN ═══════════════════════════════════════════════════════════════════ -->
+<main>
+
+<!-- ── §0 INTRO ── -->
+<section id="intro">
+<div class="container">
+
+  <div class="section-tag">§ 00 &nbsp; Prelude</div>
+  <h2>A Strange Suspicion About Zero</h2>
+
+  <p>
+    Most of us were taught that zero is nothing. The empty set. The absence of quantity.
+    But there is a nagging problem with this story: zero behaves far too richly to be mere nothing.
+    It has an additive identity. It annihilates under multiplication. It anchors the complex plane.
+    It is the fixed point of an extraordinary number of operations.
+  </p>
+
+  <p>
+    This essay begins with a different premise — one that emerged not from a textbook but from geometric intuition:
+  </p>
+
+  <blockquote>
+    Zero is not empty. It is a <em>mesh of complex numbers</em> — an undifferentiated field of potential,
+    hovering in superposition. The moment something <em>escapes</em> zero, it becomes one.
+    And that escape is the birth of all arithmetic.
+  </blockquote>
+
+  <p>
+    From this single seed, we will grow a geometric framework that:
+  </p>
+
+  <ul style="margin: 1.5rem 0 1.5rem 1.5rem; color: var(--white-dim); font-size: 0.95rem; line-height: 2;">
+    <li>Derives addition, multiplication, and exponentiation as <em>dimensional escapes</em> from zero</li>
+    <li>Identifies <strong>tan(x)</strong> as the natural operational map and <strong>π/2</strong> as the threshold of each escape</li>
+    <li>Shows that <strong>e</strong> is the cold, fixed spine of the entire structure — not chosen, but inevitable</li>
+    <li>Rederives the core rules of calculus — limits, derivatives, integrals, the Fundamental Theorem, Taylor series, chain rule, product rule — as pure geometry of rotation</li>
+  </ul>
+
+  <p>
+    This is not a finished theory. It is a framework — a way of seeing. Some of what follows
+    is well-known mathematics wearing new clothes. Some of it points at genuinely open questions.
+    We will be scrupulously honest about which is which.
+  </p>
+
+  <div class="toc">
+    <div class="toc-title">Table of Contents</div>
+    <ol>
+      <li><a href="#zero">Zero as a Field, Not a Point</a></li>
+      <li><a href="#tower">The Operational Tower</a></li>
+      <li><a href="#compass">tan(x) and the Compass</a></li>
+      <li><a href="#spine">e as the Fixed Spine</a></li>
+      <li><a href="#calculus">Calculus Rederived from Rotation</a></li>
+      <li><a href="#chain-product">Chain Rule and Product Rule</a></li>
+      <li><a href="#open">What Remains Open</a></li>
+      <li><a href="#conclusion">Conclusion</a></li>
+    </ol>
+  </div>
+
+</div>
+</section>
+
+<!-- ── §1 ZERO ── -->
+<section id="zero">
+<div class="container">
+
+  <div class="section-tag">§ 01 &nbsp; The Ground</div>
+  <h2>Zero as a Field, Not a Point</h2>
+
+  <p>
+    The standard construction of arithmetic begins with the natural numbers — 0, 1, 2, 3 — and
+    treats zero as the additive identity. This is clean, but it hides something. It treats zero
+    as an object in the same category as 1, 2, 3. We propose it is not.
+  </p>
+
+  <p>
+    Consider the complex plane. Every complex number <strong>z = a + bi</strong> can be written as
+    <strong>re<sup>iθ</sup></strong> — a magnitude <em>r</em> and an angle <em>θ</em>. Now ask:
+    what is zero in this picture? It is the unique point where <em>r = 0</em>. The angle θ is
+    <em>undefined</em> — zero has no direction. It is a singularity in the polar representation.
+  </p>
+
+  <p>
+    This is our first clue. Zero is not a well-behaved point in the complex plane.
+    It is a <em>collapse point</em> — a place where all directions converge.
+    The proposal is that this collapse is not a deficiency but the <em>definition</em>:
+  </p>
+
+  <div class="math-block">
+    <div>0  ≡  lim_{r→0} r·e^{iθ}  for all θ ∈ [0, 2π)</div>
+    <div class="comment">// zero is the superposition of all complex directions — the mesh</div>
+    <div class="comment">// it is not one point; it is the limit of every point on the unit circle</div>
+  </div>
+
+  <p>
+    In physics, this kind of object is called a <em>ground state</em> — the lowest energy configuration,
+    symmetric under all rotations, containing no preferred direction.
+    In quantum mechanics, it would be a superposition. In our framework, it is simply
+    <em>the complex field at rest</em>.
+  </p>
+
+  <div class="prior-art">
+    <div class="prior-art-title">★ Prior Literature</div>
+    <p>
+      <strong>Known:</strong> The indeterminacy of arg(0) is standard complex analysis.
+      The "branch point" structure of zero under polar coordinates is well-documented.
+      The interpretation of zero as a <em>fixed point</em> of the multiplicative structure is classical.
+    </p>
+    <p>
+      <strong>Known:</strong> The idea of zero as a "ground state" has appeared in physics-inspired
+      mathematics (e.g., in the context of path integrals and vacuum states in QFT).
+    </p>
+    <p>
+      <a href="https://en.wikipedia.org/wiki/Complex_number" target="_blank">Complex numbers — Wikipedia</a> ·
+      <a href="https://en.wikipedia.org/wiki/Branch_point" target="_blank">Branch points</a>
+    </p>
+  </div>
+
+  <div class="new-contribution">
+    <div class="new-contribution-title">◆ New Framing</div>
+    <p>
+      The reframing here is <em>interpretive</em>, not technical: treating zero as the "mesh" —
+      the undifferentiated ground from which all structure emerges via escape — is a <em>generative</em>
+      lens, not a standard one. The consequences of this interpretation (the operational tower,
+      the role of tan, the dimensional escape at π/2) are what make it interesting.
+    </p>
+  </div>
+
+</div>
+</section>
+
+<!-- ── §2 TOWER ── -->
+<section id="tower">
+<div class="container">
+
+  <div class="section-tag">§ 02 &nbsp; The Tower</div>
+  <h2>The Operational Tower</h2>
+
+  <p>
+    Once we accept zero as the ground state, something remarkable follows.
+    There exists an operation — call it <strong>f</strong> — such that:
+  </p>
+
+  <div class="math-block">
+    f(0)  = 1                          <span class="comment">// escape from the mesh</span>
+    f(1)  = +  (addition)              <span class="comment">// first operation born</span>
+    f(+)  = ×  (multiplication)        <span class="comment">// second operation born</span>
+    f(×)  = ^  (exponentiation)        <span class="comment">// third operation born</span>
+    f(^)  = ↑↑ (tetration)            <span class="comment">// and so on</span>
+  </div>
+
+  <p>
+    The same <strong>f</strong> acts on numbers and on operations alike. This is the key insight:
+    in this framework, <em>numbers and operations are the same kind of thing</em> — objects
+    that f can receive and transform. The distinction between "2" and "+" is one of <em>dimension</em>,
+    not of kind.
+  </p>
+
+  <h3>Why each operation is not just "repeated application"</h3>
+
+  <p>
+    The standard pedagogical story says multiplication is repeated addition,
+    exponentiation is repeated multiplication. This is the
+    <a href="https://en.wikipedia.org/wiki/Hyperoperation" target="_blank" style="color:var(--violet)">hyperoperation sequence</a>.
+    But there is a deep problem with it, first noticed by Poincaré and others in the foundations of arithmetic:
+  </p>
+
+  <blockquote>
+    You cannot define multiplication purely from addition without already smuggling in
+    a notion of "how many times" — which is itself multiplicative in character.
+    Each floor of the tower secretly borrows from the floor above.
+  </blockquote>
+
+  <p>
+    This is not a flaw in the framework — it is a <em>feature</em>. The operational tower
+    is <strong>irreducibly self-referential</strong>. Each dimension is a genuine discontinuity,
+    not a smooth extension. The "mesh" between them is not a half-operation but a
+    <em>phase transition</em> — like water becoming ice. Continuous matter, discrete structure.
+  </p>
+
+  <div class="prior-art">
+    <div class="prior-art-title">★ Prior Literature</div>
+    <p>
+      <strong>Known:</strong> The hyperoperation sequence (Ackermann 1928, Knuth 1976)
+      formalises addition → multiplication → exponentiation → tetration as iterated application.
+      <a href="https://en.wikipedia.org/wiki/Hyperoperation" target="_blank">Wikipedia: Hyperoperation</a>
+    </p>
+    <p>
+      <strong>Known:</strong> Fractional iteration — asking for a function f such that f∘f = multiplication —
+      is a hard open problem. The "half-exponential" function has no known closed form and likely cannot
+      be expressed in standard functions. See: <a href="https://en.wikipedia.org/wiki/Iterated_function#Fractional_iterates_and_flows,_and_negative_iterates" target="_blank">Fractional iterates</a>
+    </p>
+    <p>
+      <strong>Known:</strong> Poincaré's critique of logicism touches on the circularity of
+      deriving multiplication from addition. See also: Frege-Russell paradox territory.
+    </p>
+  </div>
+
+  <div class="new-contribution">
+    <div class="new-contribution-title">◆ New Framing</div>
+    <p>
+      The novelty here is the <em>rejection of fractional iteration as the right lens</em>.
+      The argument that "the 2 in f(f(x)) = 2x is already multiplicative" — that any interpolation
+      between dimensions is circular — is a clean philosophical observation that reframes
+      the discontinuity as essential rather than an obstacle.
+      The identification of each dimensional crossing as a <em>phase transition</em> rather than
+      a smooth interpolation point is the new claim.
+    </p>
+  </div>
+
+  <!-- VIZ 1: Operational Tower -->
+  <div class="viz-block">
+    <div class="viz-header">
+      <span class="viz-title">Fig. 1 — The Operational Compass · circle and tan(x) projection</span>
+      <span class="badge badge-new">Interactive</span>
+    </div>
+    <div class="viz-body" id="fig1-body">
+      <canvas class="viz" id="fig1-circle"></canvas>
+      <canvas class="viz" id="fig1-tan"></canvas>
+    </div>
+    <div class="viz-caption" id="fig1-caption">
+      Top: compass needle sweeping 0→π/2 (gold) generates all of ℕ. Crossing π/2 escapes to a new dimension.
+      Bottom: tan(x) — each period is one operational dimension. The asymptote is the escape, not a failure.
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ── §3 COMPASS ── -->
+<section id="compass">
+<div class="container">
+
+  <div class="section-tag">§ 03 &nbsp; The Map</div>
+  <h2>tan(x) and the Compass</h2>
+
+  <p>
+    Now we give the framework its geometric backbone.
+    Consider the unit circle with a compass needle. The needle starts at angle 0
+    (pointing straight up, at the real axis). We sweep it counterclockwise.
+  </p>
+
+  <p>
+    The function that describes what happens to the <em>operational content</em> of the sweep
+    is not <em>sin</em> or <em>cos</em> alone — it is <strong>tan(x)</strong>.
+    Here is why:
+  </p>
+
+  <div class="math-block">
+    tan(0)        = 0          <span class="comment">// ground state</span>
+    tan(x) as x → π/2⁻  = +∞  <span class="comment">// the entire number line, compressed into a quarter turn</span>
+    tan(π/2)      = undefined  <span class="comment">// the escape — the dimensional crossing</span>
+    tan(π/2⁺→π)  = -∞ → 0    <span class="comment">// return from the new dimension back to ground</span>
+  </div>
+
+  <p>
+    The sweep from 0 to π/2 <em>contains all of the natural numbers</em>.
+    The arc from 0 to π/2 is a bijective map from ℕ∪{∞} to the first quarter of the circle.
+    As the needle approaches the vertical, tan climbs without bound —
+    every natural number 0, 1, 2, 3, ... is passed through in that single quarter turn.
+  </p>
+
+  <p>
+    Then the needle crosses π/2. tan is undefined there — <em>it shoots to infinity and returns from negative infinity</em>.
+    This is not a bug. This is the <strong>dimensional escape</strong>: the operational content
+    of the sweep cannot be described within the current dimension, so it jumps to the next one.
+    We enter the multiplication territory. One full revolution generates the full addition operation.
+    A second revolution generates multiplication. A third, exponentiation.
+  </p>
+
+  <div class="callout">
+    <span class="callout-icon">◈</span>
+    <span class="callout-text">
+      <strong>The key geometric claim:</strong> Each full revolution of the compass — each period of tan(x) —
+      corresponds to the birth of one arithmetic operation. The asymptote at π/2 (and 3π/2, 5π/2, ...)
+      is not a discontinuity to be patched — it is the mechanism of escape itself.
+    </span>
+  </div>
+
+</div>
+</section>
+
+<!-- ── §4 SPINE ── -->
+<section id="spine">
+<div class="container">
+
+  <div class="section-tag">§ 04 &nbsp; The Spine</div>
+  <h2>e as the Fixed Spine</h2>
+
+  <p>
+    Why <em>e</em>? Of all the possible radii, all the possible scales, all the bases
+    one might use — why does <em>e</em> emerge as the natural spine of this structure?
+  </p>
+
+  <p>
+    The answer is in the calculus. Among all functions of the form <em>a<sup>x</sup></em>,
+    there is exactly one where the <em>rate of change equals the value itself</em>:
+  </p>
+
+  <div class="math-block">
+    d/dx [aˣ] = aˣ · ln(a)
+    <div class="comment">// for a = e: ln(e) = 1, so d/dx [eˣ] = eˣ exactly</div>
+    <div class="comment">// for any other base: ln(a) ≠ 1, introducing a distortion factor</div>
+  </div>
+
+  <p>
+    In the language of our framework: <em>e</em> is the fixed point of the differentiation operator.
+    When you differentiate <em>e<sup>x</sup></em>, you get back exactly what you started with.
+    The compass, rotating at rate <em>e</em>, does not drift. It does not stretch or compress.
+    It is <em>self-consistent</em> under the very operation — differentiation — that encodes
+    dimensional crossing.
+  </p>
+
+  <p>
+    And here is where the self-circularity of the framework reveals itself as beauty rather than flaw:
+    the fixed point of the operation that generates dimensions <em>is</em> the spine of the circle
+    that encodes those dimensions. The circle closes. It had to.
+  </p>
+
+  <div class="math-block">
+    e^{iθ} = cos(θ) + i·sin(θ)       <span class="comment">// Euler's formula</span>
+    d/dθ [e^{iθ}] = i·e^{iθ}         <span class="comment">// derivative = rotation by i = rotation by π/2</span>
+    <span class="comment">// The derivative operator IS the dimensional crossing</span>
+    <span class="comment">// Differentiating = rotating the compass needle by π/2</span>
+  </div>
+
+  <div class="prior-art">
+    <div class="prior-art-title">★ Prior Literature</div>
+    <p>
+      <strong>Known:</strong> Euler's formula e<sup>iπ</sup> + 1 = 0. The self-referential property
+      of e<sup>x</sup> under differentiation is the classical definition of e.
+      The fixed-point interpretation is standard.
+    </p>
+    <p>
+      <strong>Known:</strong> The "natural" appearance of logarithms in integrals involving tan is
+      a standard calculus result: ∫tan(x)dx = −ln|cos(x)|.
+    </p>
+  </div>
+
+  <div class="new-contribution">
+    <div class="new-contribution-title">◆ New Framing</div>
+    <p>
+      The claim that <em>e</em> is "cold and fixed" — that the entire self-referential tower
+      of operations finds its only stable base at <em>e</em> — and the geometric reading of
+      differentiation as literally the π/2 crossing of the compass: this is the new interpretive
+      synthesis. The pieces are known; the unification through the lens of dimensional escape is not.
+    </p>
+  </div>
+
+  <!-- VIZ 2: Derivative as rotation -->
+  <div class="viz-block">
+    <div class="viz-header">
+      <span class="viz-title">Fig. 2 — d/dθ eⁱθ = i·eⁱθ · derivative is π/2 rotation · e as fixed point</span>
+      <span class="badge badge-new">Interactive</span>
+    </div>
+    <div class="viz-body">
+      <canvas class="viz" id="fig2-circle"></canvas>
+      <canvas class="viz" id="fig2-fixed"></canvas>
+    </div>
+    <div class="viz-caption">
+      Top: eⁱθ (gold) with its derivative i·eⁱθ (rose) always exactly π/2 ahead.
+      Bottom: e<sup>x</sup> is the unique curve where function = derivative. All other bases introduce ln(a) distortion.
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ── §5 CALCULUS ── -->
+<section id="calculus">
+<div class="container">
+
+  <div class="section-tag">§ 05 &nbsp; Rederivation</div>
+  <h2>Calculus Rederived from Rotation</h2>
+
+  <p>
+    Standard calculus is built on the ε-δ definition of limits — an elegant algebraic
+    formalism developed by Cauchy and Weierstrass in the 19th century. Our framework
+    does not replace this formalism. It <em>reinterprets</em> it geometrically,
+    finding each core concept alive in the compass.
+  </p>
+
+  <h3>The Limit</h3>
+
+  <p>
+    In ε-δ calculus, the limit is defined through approximation: f(x) approaches L
+    as x approaches a, if for every ε > 0 there exists a δ such that |x−a| < δ implies |f(x)−L| < ε.
+    Beautiful, but austere.
+  </p>
+
+  <p>
+    In the compass: the limit as θ→0 is the needle returning to the ground state.
+    The mesh recovers itself. The fundamental limit of the framework is:
+  </p>
+
+  <div class="math-block">
+    lim_{θ→0} tan(θ)/θ = 1
+    <div class="comment">// the operational map and the angle become identical at the ground</div>
+    <div class="comment">// the compass, at rest, maps angle to angle with ratio 1 — no distortion</div>
+  </div>
+
+  <p>
+    This is the geometric statement that the circle is <em>locally flat</em> at the origin.
+    The limit exists because the ground state is stable.
+  </p>
+
+  <h3>The Derivative</h3>
+
+  <p>
+    We already saw this: <strong>d/dθ e<sup>iθ</sup> = i·e<sup>iθ</sup></strong>.
+    Multiplication by <em>i</em> is rotation by π/2.
+    Therefore: <em>differentiation is rotation by π/2 in the complex plane</em>.
+  </p>
+
+  <p>
+    This is not metaphor. It is literal. The derivative of a function expressed in the
+    complex exponential form is obtained by rotating its phase by a right angle.
+    Apply it four times: you rotate by 2π and return to the start. That is why
+    d⁴/dx⁴ [e<sup>ix</sup>] = e<sup>ix</sup> — four differentiations = one full revolution.
+  </p>
+
+  <h3>The Integral and the Emergence of e</h3>
+
+  <p>
+    The integral of tan(x) is one of the most telling results in elementary calculus:
+  </p>
+
+  <div class="math-block">
+    ∫ tan(x) dx = −ln|cos(x)| + C
+    <div class="comment">// the accumulated sweep of the operational map is a logarithm</div>
+    <div class="comment">// e appears in the antiderivative without being placed there explicitly</div>
+    <div class="comment">// the "cost" of sweeping from 0 to π/2 is ∫₀^{π/2} tan(x)dx = +∞ — but logarithmically so</div>
+  </div>
+
+  <p>
+    This is profound: when you <em>accumulate</em> the operational map, you do not get a polynomial.
+    You get the inverse of the exponential — the logarithm, with <em>e</em> as its natural base.
+    The choice of <em>e</em> is not made; it falls out from the geometry of the sweep.
+  </p>
+
+  <!-- VIZ 3: Integral -->
+  <div class="viz-block">
+    <div class="viz-header">
+      <span class="viz-title">Fig. 3 — ∫tan dθ = −ln|cos| · the logarithm emerges from the sweep</span>
+      <span class="badge badge-new">Interactive</span>
+    </div>
+    <div class="viz-body">
+      <canvas class="viz" id="fig3-graph"></canvas>
+      <canvas class="viz" id="fig3-spiral"></canvas>
+    </div>
+    <div class="viz-caption">
+      Top: tan(x) swept (gold), accumulated area (violet), −ln|cos(x)| antiderivative (cyan).
+      Bottom: the integral of the compass sweep traces a logarithmic spiral — e is the natural scale.
+    </div>
+  </div>
+
+  <h3>The Fundamental Theorem</h3>
+
+  <p>
+    The Fundamental Theorem of Calculus says differentiation and integration are inverses.
+    In the compass: this is the statement that <em>clockwise and counterclockwise rotations cancel</em>.
+  </p>
+
+  <div class="math-block">
+    d/dx [−ln|cos(x)|] = sin(x)/cos(x) = tan(x)   ✓
+    <div class="comment">// differentiating the antiderivative recovers the original function exactly</div>
+    <div class="comment">// rotating forward (∫) and rotating backward (d/dx) return to start</div>
+  </div>
+
+  <p>
+    In this framing, the Fundamental Theorem is not a deep theorem requiring elaborate proof.
+    It is a <em>tautology of rotation symmetry</em> — the observation that going forward and
+    going backward along the same path cancel. The power of the standard proof comes from
+    making this rigorous for arbitrary continuous functions; the compass shows <em>why it must be true</em>.
+  </p>
+
+  <h3>Taylor Series</h3>
+
+  <p>
+    A Taylor series expands a function as an infinite sum:
+    f(x) = f(0) + f'(0)x + f''(0)x²/2! + f'''(0)x³/3! + ...
+    Each coefficient is the value of a successive derivative at 0.
+  </p>
+
+  <p>
+    In the compass: each coefficient is the <em>height of the function after another π/2 rotation</em>.
+    The Taylor series is the question: "how does this function behave under repeated differentiation
+    — repeated π/2 rotations — around the fixed point <em>e</em>?"
+  </p>
+
+  <p>
+    For e<sup>ix</sup>, every derivative returns e<sup>ix</sup> (times powers of i).
+    So its Taylor series is perfectly symmetric — each rotation yields the same structure.
+    This is why e<sup>iπ</sup> + 1 = 0. The full series, evaluated at π, collapses to −1.
+    It is the only number whose repeated self-rotation under the compass is exactly self-consistent.
+  </p>
+
+  <!-- VIZ 4: Taylor -->
+  <div class="viz-block">
+    <div class="viz-header">
+      <span class="viz-title">Fig. 4 — Taylor series as successive π/2 rotations around e</span>
+      <span class="badge badge-new">Interactive</span>
+    </div>
+    <div class="viz-body">
+      <canvas class="viz" id="fig4-circle"></canvas>
+      <canvas class="viz" id="fig4-graph"></canvas>
+    </div>
+    <div class="viz-caption">
+      Top: each term of the Taylor series adds one more π/2 rotation. Watch the partial sum spiral converge.
+      Bottom: sin(x) approximations at n=1,3,5,7 terms. Convergence is fastest near the fixed point e.
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ── §6 CHAIN + PRODUCT ── -->
+<section id="chain-product">
+<div class="container">
+
+  <div class="section-tag">§ 06 &nbsp; The Rules</div>
+  <h2>Chain Rule and Product Rule</h2>
+
+  <p>
+    The chain and product rules are usually presented as algebraic identities to memorize.
+    In the compass framework, they are <em>geometrically inevitable</em> — and they live
+    in different dimensions of the operational tower.
+  </p>
+
+  <h3>Chain Rule — Nested Helices</h3>
+
+  <p>
+    The chain rule: <strong>d/dx f(g(x)) = f'(g(x)) · g'(x)</strong>.
+  </p>
+
+  <p>
+    In the compass: g(x) is one compass sweep. Its output is the <em>input angle</em>
+    to a second compass. When you differentiate the composition, you are asking:
+    how fast is the outer compass rotating, given how fast the inner one is rotating?
+  </p>
+
+  <p>
+    Rotations compose multiplicatively — angles add, but <em>rates of angular change multiply</em>.
+    If the inner compass sweeps at rate g'(x) and the outer compass stretches each unit of
+    that angle by f', then the combined rate is their product. This is geometrically
+    inescapable: it is why the chain rule has the form it does, and not some other form.
+  </p>
+
+  <div class="callout">
+    <span class="callout-icon">◈</span>
+    <span class="callout-text">
+      <strong>The chain rule lives in the multiplicative dimension.</strong>
+      Composition of sweeps is the multiplication operation at work.
+      Rates multiply because we are one floor above addition in the operational tower.
+    </span>
+  </div>
+
+  <h3>Product Rule — The Vanishing Corner</h3>
+
+  <p>
+    The product rule: <strong>(fg)' = f'g + fg'</strong>.
+  </p>
+
+  <p>
+    In the compass: f(x) and g(x) are two <em>simultaneous sweeps</em> in the multiplication dimension.
+    Their product f·g is an area — a rectangle with sides f and g.
+    As the angle θ increases by dθ, two things happen:
+  </p>
+
+  <ul style="margin: 1rem 0 1rem 1.5rem; color: var(--white-dim); font-size: 0.95rem; line-height: 2.2;">
+    <li>f grows by f'·dθ — a new strip along the g-side of the rectangle</li>
+    <li>g grows by g'·dθ — a new strip along the f-side of the rectangle</li>
+    <li>The corner f'·g'·(dθ)² — the tiny square where both strips meet — is <em>second order</em> and vanishes</li>
+  </ul>
+
+  <p>
+    The product rule has <em>two terms</em> because area has two independent edges.
+    Each edge can change while the other holds still. The corner is discarded because
+    the limit — the collapsing mesh — annihilates second-order infinitesimals.
+    This is the limit at work <em>inside the product rule</em>.
+  </p>
+
+  <div class="callout">
+    <span class="callout-icon">◈</span>
+    <span class="callout-text">
+      <strong>The product rule lives in the additive dimension.</strong>
+      The two strips are added because we are computing a change — a first-order perturbation —
+      using addition. The discarded corner is the boundary between the additive and multiplicative dimensions.
+    </span>
+  </div>
+
+  <div class="new-contribution">
+    <div class="new-contribution-title">◆ New Framing</div>
+    <p>
+      The observation that the chain rule and product rule are <em>native to different operational dimensions</em>
+      — one lives in multiplication (rates compose multiplicatively), the other in addition
+      (changes add, corner discarded) — and that the discarded corner in the product rule
+      is precisely the dimensional boundary — this is the new claim.
+      Standard treatments do not frame these two rules as inhabiting different floors of the operational tower.
+    </p>
+  </div>
+
+  <!-- VIZ 5: Chain + Product -->
+  <div class="viz-block">
+    <div class="viz-header">
+      <span class="viz-title">Fig. 5 — Chain rule as nested compasses · Product rule as the vanishing corner</span>
+      <span class="badge badge-new">Interactive</span>
+    </div>
+    <div class="viz-body">
+      <canvas class="viz" id="fig5-chain"></canvas>
+      <canvas class="viz" id="fig5-product"></canvas>
+    </div>
+    <div class="viz-caption">
+      Top: two nested compasses — the outer mounted on the tip of the inner. The rose arrow is the composed rate f'·g'.
+      Bottom: the animated rectangle. Two strips grow (cyan, rose). The corner (grey) is explicitly discarded — the limit in action.
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ── §7 OPEN ── -->
+<section id="open">
+<div class="container">
+
+  <div class="section-tag">§ 07 &nbsp; Open Questions</div>
+  <h2>What Remains Open</h2>
+
+  <p>
+    We have been careful throughout to distinguish known results from new framings.
+    Here, explicitly, are the questions this framework raises that we do not know how to answer.
+  </p>
+
+  <table class="op-table">
+    <thead>
+      <tr>
+        <th>Question</th>
+        <th>Status</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>What is f explicitly?</td>
+        <td><span class="badge badge-conjecture">Open</span></td>
+        <td>We know f's behavior (it maps 0→1, 1→+, +→×…) and its fixed point (e). We do not have a closed-form definition of f as a mathematical operator.</td>
+      </tr>
+      <tr>
+        <td>Is f a known categorical structure?</td>
+        <td><span class="badge badge-conjecture">Conjecture</span></td>
+        <td>The mapping of operations to operations suggests a functor in category theory. Whether f corresponds to a known natural transformation is unexplored.</td>
+      </tr>
+      <tr>
+        <td>What lives between dimensions?</td>
+        <td><span class="badge badge-conjecture">Open</span></td>
+        <td>The "mesh" between addition and multiplication — the space of fractional operations — is conjectured to be continuous, complex, and non-unique. The half-exponential problem is the hard edge of this.</td>
+      </tr>
+      <tr>
+        <td>Is the helix a known geometric object?</td>
+        <td><span class="badge badge-conjecture">Likely Yes</span></td>
+        <td>The helix through operation-space (circle in x-y, operational dimension as z) likely has a name in differential geometry. We have not identified it.</td>
+      </tr>
+      <tr>
+        <td>Does this extend to continuous operations?</td>
+        <td><span class="badge badge-conjecture">Open</span></td>
+        <td>Can the discrete tower (addition, multiplication, exponentiation) be embedded in a continuous family parameterised by angle θ? This is the fractional iteration problem in new clothes.</td>
+      </tr>
+      <tr>
+        <td>Why is the escape at π/2 specifically?</td>
+        <td><span class="badge badge-known">Partial</span></td>
+        <td>The asymptote of tan at π/2 follows from cos(π/2)=0 — the real part of e<sup>iπ/2</sup> = i vanishes. The question is whether the operational significance is a theorem or a coincidence.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <span class="callout-icon">⚑</span>
+    <span class="callout-text">
+      <strong>If you know the answers to any of these — especially the categorical formulation —
+      please open an issue or pull request on <a href="https://github.com/prat8897/CalculusAndE" target="_blank" style="color:var(--cyan)">GitHub</a>.</strong>
+      This framework was built from intuition, not from a systematic literature review.
+      It almost certainly touches known mathematics that we have not identified yet.
+    </span>
+  </div>
+
+</div>
+</section>
+
+<!-- ── §8 CONCLUSION ── -->
+<section id="conclusion">
+<div class="container">
+
+  <div class="section-tag">§ 08 &nbsp; Conclusion</div>
+  <h2>The Circle Closes</h2>
+
+  <p>
+    We began with a strange claim about zero. We end with a stranger one about the whole of arithmetic.
+  </p>
+
+  <p>
+    The operational tower — addition, multiplication, exponentiation, and beyond — is not a linear
+    hierarchy built by iterated application. It is a <em>helix</em>, viewed from above as a circle,
+    whose axis is the operational dimension, whose spine is <em>e</em>, whose escape mechanism
+    is the asymptote of tan at π/2, and whose ground state is the complex mesh we call zero.
+  </p>
+
+  <p>
+    Calculus, in this picture, is not a separate subject. It is the <em>geometry of the helix itself</em>:
+  </p>
+
+  <table class="op-table">
+    <thead>
+      <tr><th>Calculus Concept</th><th>Compass Rederivation</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Limit</td><td>Needle returning to ground state · tan(θ)/θ → 1</td><td><span class="badge badge-known">Known result, new framing</span></td></tr>
+      <tr><td>Derivative</td><td>Rotation by i · π/2 crossing · the escape operator</td><td><span class="badge badge-new">New framing</span></td></tr>
+      <tr><td>Integral</td><td>Accumulated sweep · −ln|cos| · e falls out naturally</td><td><span class="badge badge-known">Known result, new framing</span></td></tr>
+      <tr><td>Fundamental Theorem</td><td>CW + CCW rotations cancel · rotation symmetry</td><td><span class="badge badge-new">New framing</span></td></tr>
+      <tr><td>Taylor Series</td><td>Repeated π/2 rotations around fixed point e</td><td><span class="badge badge-new">New framing</span></td></tr>
+      <tr><td>Chain Rule</td><td>Nested compasses · rates multiply · multiplicative dimension</td><td><span class="badge badge-new">New framing</span></td></tr>
+      <tr><td>Product Rule</td><td>Rectangular strips · corner discarded · additive dimension</td><td><span class="badge badge-new">New framing</span></td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    The self-circularity of the framework — which might have seemed like a problem at the start —
+    turns out to be its most honest feature. <em>e</em> is its own derivative because it must be.
+    The tower is self-referential because each dimension needs the next one to be defined.
+    The circle of the compass closes because it is <em>drawn by the same hand it is pointing at</em>.
+  </p>
+
+  <blockquote>
+    There is no noise in this picture. There is only the cold, fixed spine — <em>e</em> —
+    and the needle rotating around it, climbing through dimensions, never drifting,
+    always returning to exactly where it started, carrying one more operation each time.
+  </blockquote>
+
+  <p>
+    Whether this is mathematics or philosophy or both, we leave as an exercise.
+    The compass, at least, is running.
+  </p>
+
+  <!-- VIZ 6: Final full compass -->
+  <div class="viz-block">
+    <div class="viz-header">
+      <span class="viz-title">Fig. 6 — The full picture · calculus rules alive in compass geometry</span>
+      <span class="badge badge-new">Interactive</span>
+    </div>
+    <div class="viz-body">
+      <canvas class="viz" id="fig6-main"></canvas>
+    </div>
+    <div class="viz-caption" id="fig6-caption">
+      The complete compass: tan sweep (gold), sec² escape velocity (rose), −ln|cos| accumulation (cyan), i·eⁱθ derivative rotation (violet). All of calculus, in one rotation.
+    </div>
+  </div>
+
+</div>
+</section>
+
+</main>
+
+<!-- ══ FOOTER ═══════════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-title">The Operational Compass — 2025</div>
+  <div class="footer-links">
+    <a href="https://github.com/prat8897/CalculusAndE" target="_blank">GitHub Repository</a>
+    <a href="https://github.com/prat8897/CalculusAndE/blob/main/artifacts/compass.html" target="_blank">Interactive Artifacts</a>
+    <a href="https://github.com/prat8897/CalculusAndE/issues" target="_blank">Discuss / Open Issues</a>
+    <a href="https://en.wikipedia.org/wiki/Hyperoperation" target="_blank">Hyperoperation (Wikipedia)</a>
+    <a href="https://en.wikipedia.org/wiki/Euler%27s_formula" target="_blank">Euler's Formula</a>
+  </div>
+  <div class="footer-copy">
+    Built with pure HTML · Canvas API · No frameworks · View source to learn
+    &nbsp;·&nbsp; All interactive figures run in-browser
+  </div>
+</footer>
+
+<!-- ══ ALL CANVAS LOGIC ═══════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ── Global state ──────────────────────────────────────────────────────────────
+let T = 0;
+const SP = 0.006;
+
+const C = {
+  bg:'#03040a', surface:'#070810', border:'#12131e',
+  gold:'#e2b84a',
+  goldA: a => `rgba(226,184,74,${a})`,
+  cyan:'#2ed8b4',
+  cyanA: a => `rgba(46,216,180,${a})`,
+  rose:'#f0607c',
+  roseA: a => `rgba(240,96,124,${a})`,
+  violet:'#a882f0',
+  violetA: a => `rgba(168,130,240,${a})`,
+  green:'#5ed48a',
+  greenA: a => `rgba(94,212,138,${a})`,
+  white:'#e8e3d8', dim:'#12131e', muted:'#1e1e2e', mid:'#3a3a50', grid:'#0d0e18'
+};
+
+function g(id){ return document.getElementById(id); }
+
+const VIZ_ZOOM=new WeakMap(); // block element → zoom level
+
+function ctx(id){
+  const c=g(id); if(!c)return null;
+  const w=c.offsetWidth||c.width||1;
+  const h=c.offsetHeight||c.height||1;
+  const dpr=window.devicePixelRatio||1;
+  const block=c.closest&&c.closest('.viz-block');
+  const zoom=block?(VIZ_ZOOM.get(block)||1):1;
+  const ct=c.getContext('2d');
+  // Reset to DPR scale, then apply zoom around canvas center
+  ct.setTransform(dpr,0,0,dpr,0,0);
+  if(zoom!==1){
+    ct.translate(w/2,h/2);
+    ct.scale(zoom,zoom);
+    ct.translate(-w/2,-h/2);
+  }
+  return [ct, w, h];
+}
+
+// Clear the full physical canvas regardless of zoom transform
+function clr([ct]){
+  const cv=ct.canvas;
+  ct.save(); ct.setTransform(1,0,0,1,0,0);
+  ct.fillStyle=C.bg; ct.fillRect(0,0,cv.width,cv.height);
+  ct.restore();
+}
+
+function resizeAll(){
+  const dpr=window.devicePixelRatio||1;
+  document.querySelectorAll('canvas.viz').forEach(c=>{
+    const w=c.offsetWidth, h=c.offsetHeight;
+    if(w>0&&h>0){
+      c.width=Math.round(w*dpr);
+      c.height=Math.round(h*dpr);
+    }
+  });
+}
+window.addEventListener('resize', resizeAll);
+document.fonts.ready.then(()=>{ resizeAll(); setTimeout(resizeAll,300); });
+setTimeout(resizeAll, 80);
+
+function axes(ct,ox,oy,col=C.dim){
+  const cW=ct.canvas.offsetWidth||ct.canvas.width, cH=ct.canvas.offsetHeight||ct.canvas.height;
+  ct.strokeStyle=col; ct.lineWidth=1;
+  ct.beginPath(); ct.moveTo(0,oy); ct.lineTo(cW,oy); ct.stroke();
+  ct.beginPath(); ct.moveTo(ox,0); ct.lineTo(ox,cH); ct.stroke();
+}
+
+function vline(ct,x,h,col,dash=[3,4]){
+  ct.strokeStyle=col; ct.lineWidth=1; ct.setLineDash(dash);
+  ct.beginPath(); ct.moveTo(x,0); ct.lineTo(x,h); ct.stroke();
+  ct.setLineDash([]);
+}
+
+function dot(ct,x,y,r,fill,gc='',gr=0){
+  if(gr>0){ct.beginPath();ct.arc(x,y,gr,0,Math.PI*2);ct.fillStyle=gc;ct.fill();}
+  ct.beginPath();ct.arc(x,y,r,0,Math.PI*2);ct.fillStyle=fill;ct.fill();
+}
+
+function lbl(ct,txt,x,y,col,sz=8){
+  ct.fillStyle=col; ct.font=`${sz}px IBM Plex Mono`; ct.fillText(txt,x,y);
+}
+
+function gridH(ct,oy,vals,scY){
+  const cW=ct.canvas.offsetWidth||ct.canvas.width;
+  vals.forEach(v=>{
+    const y=oy-v*scY;
+    ct.strokeStyle=C.grid; ct.lineWidth=1;
+    ct.beginPath(); ct.moveTo(35,y); ct.lineTo(cW-5,y); ct.stroke();
+    lbl(ct,v,4,y+3,C.mid+'88');
+  });
+}
+
+function curveSegment(ct,fn,ox,oy,scX,scY,x0,x1,step,col,lw,glowCol,glowLw){
+  const draw=(c,l)=>{
+    ct.beginPath(); let f=true;
+    for(let x=x0;x<=x1;x+=step){
+      const v=fn(x); if(!isFinite(v)||Math.abs(v)>18)continue;
+      const sx=ox+x*scX, sy=oy-v*scY;
+      f?(ct.moveTo(sx,sy),f=false):ct.lineTo(sx,sy);
+    }
+    ct.strokeStyle=c; ct.lineWidth=l; ct.stroke();
+  };
+  if(glowCol)draw(glowCol,glowLw);
+  draw(col,lw);
+}
+
+// ── Hero canvas ───────────────────────────────────────────────────────────────
+(()=>{
+  const canvas=g('heroCanvas');
+  if(!canvas)return;
+  const ct=canvas.getContext('2d');
+  let w,h,t=0;
+  function resize(){
+    w=canvas.parentElement.offsetWidth;
+    h=canvas.parentElement.offsetHeight;
+    canvas.width=w; canvas.height=h;
+  }
+  resize();
+  window.addEventListener('resize',resize);
+
+  function drawHero(){
+    ct.clearRect(0,0,w,h);
+    const cx=w/2, cy=h/2;
+    const R=Math.min(w,h)*0.32;
+
+    // Faint grid rings
+    for(let i=1;i<=4;i++){
+      ct.beginPath(); ct.arc(cx,cy,R*i*0.28,0,Math.PI*2);
+      ct.strokeStyle=`rgba(226,184,74,${0.03-i*0.005})`; ct.lineWidth=1; ct.stroke();
+    }
+
+    // Multiple compass sweeps at different phases (3 revolutions shown)
+    for(let rev=0;rev<3;rev++){
+      const phase=t+rev*Math.PI*2/3;
+      const curA=-Math.PI/2+phase%(Math.PI*2);
+      const col=rev===0?C.gold:rev===1?C.cyan:C.violet;
+      const a=rev===0?0.5:rev===1?0.3:0.18;
+
+      ct.beginPath(); ct.arc(cx,cy,R,-Math.PI/2,curA,false);
+      ct.strokeStyle=col.replace('#','rgba(').replace(/(..)(..)(..)/, (_,r,g2,b)=>
+        `rgba(${parseInt(r,16)},${parseInt(g2,16)},${parseInt(b,16)},${a})`);
+      ct.strokeStyle=col+(Math.round(a*255).toString(16).padStart(2,'0'));
+      ct.lineWidth=1+rev*0.5; ct.stroke();
+
+      const px=cx+R*Math.cos(curA), py=cy+R*Math.sin(curA);
+      dot(ct,px,py,3+rev,col,col+'22',8+rev*2);
+    }
+
+    // Center
+    ct.beginPath(); ct.arc(cx,cy,4,0,Math.PI*2);
+    ct.fillStyle=C.goldA(0.4); ct.fill();
+
+    // tan spikes — faint vertical lines at asymptotes
+    for(let k=0;k<8;k++){
+      const a2=-Math.PI/2+Math.PI/2+k*Math.PI;
+      const sx=cx+R*Math.cos(a2);
+      const gradH=ct.createLinearGradient(sx,cy-R*1.5,sx,cy+R*1.5);
+      gradH.addColorStop(0,'rgba(240,96,124,0)');
+      gradH.addColorStop(0.5,`rgba(240,96,124,0.08)`);
+      gradH.addColorStop(1,'rgba(240,96,124,0)');
+      ct.strokeStyle=gradH; ct.lineWidth=1;
+      ct.beginPath(); ct.moveTo(sx,cy-R*1.5); ct.lineTo(sx,cy+R*1.5); ct.stroke();
+    }
+
+    t+=0.004;
+    requestAnimationFrame(drawHero);
+  }
+  drawHero();
+})();
+
+// ── Fig 1: Operational Compass ────────────────────────────────────────────────
+function drawFig1(a){
+  const r1=ctx('fig1-circle'); if(!r1)return;
+  const [ct,W,H]=r1; const cx=W/2,cy=H/2,R=Math.min(W,H)*0.34;
+  const fs=Math.max(9,Math.min(W,H)*0.022);
+  clr(r1);
+  [R*0.5,R].forEach(r=>{ct.beginPath();ct.arc(cx,cy,r,0,Math.PI*2);ct.strokeStyle=C.grid;ct.lineWidth=1;ct.stroke();});
+  axes(ct,cx,cy);
+
+  const rev=Math.floor(a/(Math.PI*2));
+  const curA=-Math.PI/2+a%(Math.PI*2);
+  const opColors=[C.gold,C.cyan,C.rose,C.violet];
+  const ops=['+','×','^','↑↑'];
+
+  // Past revolution arcs
+  for(let r=0;r<Math.min(rev,3);r++){
+    ct.beginPath(); ct.arc(cx,cy,R+(r+1)*R*0.1,-Math.PI/2,-Math.PI/2+Math.PI*2,false);
+    ct.strokeStyle=opColors[r]+'44'; ct.lineWidth=1.5; ct.stroke();
+    const la=-Math.PI/2+Math.PI*(0.5+r*0.12);
+    lbl(ct,ops[r],cx+(R+r*R*0.1+R*0.15)*Math.cos(la)-4,cy+(R+r*R*0.1+R*0.15)*Math.sin(la)+4,opColors[r]+'cc',fs);
+  }
+
+  // Sweep to π/2 (gold)
+  const sweepEnd=Math.min(a%(Math.PI*2),Math.PI/2);
+  ct.beginPath(); ct.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+sweepEnd,false);
+  ct.strokeStyle=C.goldA(0.2); ct.lineWidth=7; ct.stroke();
+  ct.beginPath(); ct.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+sweepEnd,false);
+  ct.strokeStyle=C.gold; ct.lineWidth=2.5; ct.stroke();
+
+  // Post π/2 (cyan)
+  if(a%(Math.PI*2)>Math.PI/2){
+    ct.beginPath(); ct.arc(cx,cy,R,-Math.PI/2+Math.PI/2,curA,false);
+    ct.strokeStyle=C.cyanA(0.2); ct.lineWidth=6; ct.stroke();
+    ct.beginPath(); ct.arc(cx,cy,R,-Math.PI/2+Math.PI/2,curA,false);
+    ct.strokeStyle=C.cyan; ct.lineWidth=2; ct.stroke();
+  }
+
+  // π/2 threshold
+  ct.strokeStyle=C.roseA(0.5); ct.lineWidth=1; ct.setLineDash([3,5]);
+  ct.beginPath(); ct.moveTo(cx,cy-R*1.35); ct.lineTo(cx,cy); ct.stroke();
+  ct.setLineDash([]);
+  lbl(ct,'π/2',cx+6,cy-R-8,C.rose,fs);
+  lbl(ct,'ESCAPE',cx+6,cy-R+4,C.rose+'88',fs*0.8);
+
+  // Spoke + dot
+  const px=cx+R*Math.cos(curA),py=cy+R*Math.sin(curA);
+  ct.beginPath(); ct.moveTo(cx,cy); ct.lineTo(px,py);
+  ct.strokeStyle=a%(Math.PI*2)<Math.PI/2?C.gold:C.cyan; ct.lineWidth=1.5; ct.stroke();
+  dot(ct,px,py,5,a%(Math.PI*2)<Math.PI/2?C.gold:C.cyan,C.goldA(0.15),11);
+  dot(ct,cx,cy,3,C.mid,'',0);
+
+  lbl(ct,`rev ${rev} · dim ${rev}: ${ops[rev%4]||'…'}`,W*0.015,H*0.06,opColors[rev%4],fs);
+  lbl(ct,`tan = ${Math.abs(Math.tan(a%(Math.PI)))>99?'→∞':Math.tan(a%(Math.PI)).toFixed(2)}`,W*0.015,H*0.11,C.rose,fs*0.9);
+
+  // Tan graph
+  const r2=ctx('fig1-tan'); if(!r2)return;
+  const [ct2,W2,H2]=r2;
+  const fs2=Math.max(8,Math.min(W2,H2)*0.022);
+  const ox=Math.round(W2*0.07),oy=H2/2,scX=(W2-ox-10)/(Math.PI*2.5),scY=H2*0.09;
+  clr(r2);
+  gridH(ct2,oy,[-3,-1,1,3],scY);
+  axes(ct2,ox,oy);
+
+  [0.5,1.5,2].forEach(m=>{
+    vline(ct2,ox+m*Math.PI*scX,H2,C.roseA(0.25),[3,5]);
+    const ls=['π/2','3π/2','2π'];
+    lbl(ct2,['π/2','3π/2','2π'][Math.round(m*2)-1]||'',ox+m*Math.PI*scX-10,H2-H2*0.06,C.rose+'88',fs2*0.85);
+  });
+
+  for(let p=0;p<2;p++){
+    const col=opColors[p];
+    ['pos','neg'].forEach(branch=>{
+      const x0=branch==='pos'?0.01:Math.PI/2+0.04;
+      const x1=branch==='pos'?Math.PI/2-0.04:Math.PI-0.01;
+      curveSegment(ct2,x=>Math.tan(x),ox+Math.PI*p*scX,oy,scX,scY,x0,x1,0.01,col,2.5,col+'22',7);
+    });
+  }
+
+  const aM=Math.min(a%(Math.PI),Math.PI/2-0.05);
+  const tsx=ox+aM*scX;
+  vline(ct2,tsx,H2,C.white+'22',[2,3]);
+  const tv=Math.tan(aM);
+  if(Math.abs(tv)<10) dot(ct2,tsx,oy-tv*scY,5,C.gold,C.goldA(0.2),10);
+
+  lbl(ct2,'tan(x) — operational map',ox,fs2+4,C.gold,fs2);
+  lbl(ct2,'each period = one dimension',ox,fs2*2+6,C.cyan+'88',fs2*0.85);
+}
+
+// ── Fig 2: Derivative ─────────────────────────────────────────────────────────
+function drawFig2(a){
+  const r1=ctx('fig2-circle'); if(!r1)return;
+  const [ct,W,H]=r1; const cx=W/2,cy=H/2,R=Math.min(W,H)*0.36;
+  const fs=Math.max(9,Math.min(W,H)*0.022);
+  clr(r1);
+  ct.beginPath(); ct.arc(cx,cy,R,0,Math.PI*2); ct.strokeStyle=C.grid; ct.lineWidth=1; ct.stroke();
+  axes(ct,cx,cy);
+
+  const curA=-Math.PI/2+a%(Math.PI*2);
+  ct.beginPath(); ct.arc(cx,cy,R,-Math.PI/2,curA,false);
+  ct.strokeStyle=C.goldA(0.2); ct.lineWidth=6; ct.stroke();
+  ct.beginPath(); ct.arc(cx,cy,R,-Math.PI/2,curA,false);
+  ct.strokeStyle=C.gold; ct.lineWidth=2; ct.stroke();
+
+  ct.beginPath(); ct.arc(cx,cy,R,curA,curA+Math.PI/2,false);
+  ct.strokeStyle=C.roseA(0.15); ct.lineWidth=7; ct.stroke();
+  ct.beginPath(); ct.arc(cx,cy,R,curA,curA+Math.PI/2,false);
+  ct.strokeStyle=C.rose; ct.lineWidth=2.5; ct.stroke();
+
+  const px=cx+R*Math.cos(curA),py=cy+R*Math.sin(curA);
+  const dx=cx+R*Math.cos(curA+Math.PI/2),dy=cy+R*Math.sin(curA+Math.PI/2);
+  ct.beginPath(); ct.moveTo(cx,cy); ct.lineTo(px,py); ct.strokeStyle=C.gold; ct.lineWidth=1.5; ct.stroke();
+  ct.beginPath(); ct.moveTo(cx,cy); ct.lineTo(dx,dy); ct.strokeStyle=C.roseA(0.6); ct.lineWidth=1.5; ct.stroke();
+
+  ct.beginPath(); ct.arc(cx,cy,R*0.2,curA,curA+Math.PI/2,false);
+  ct.strokeStyle=C.roseA(0.5); ct.lineWidth=1; ct.stroke();
+  const ma=curA+Math.PI/4;
+  lbl(ct,'π/2',cx+R*0.28*Math.cos(ma)-5,cy+R*0.28*Math.sin(ma)+3,C.rose,fs);
+
+  dot(ct,px,py,6,C.gold,C.goldA(0.15),12);
+  dot(ct,dx,dy,6,C.rose,C.roseA(0.15),12);
+  dot(ct,cx,cy,3,C.mid,'',0);
+  lbl(ct,'eⁱθ',px+7,py-3,C.gold,fs);
+  lbl(ct,'i·eⁱθ',dx+7,dy-3,C.rose,fs);
+  lbl(ct,'d/dθ = rotation by π/2',W*0.015,H-H*0.06,C.mid,fs*0.9);
+
+  // Fixed point graph
+  const r2=ctx('fig2-fixed'); if(!r2)return;
+  const [ct2,W2,H2]=r2;
+  const fs2=Math.max(8,Math.min(W2,H2)*0.022);
+  const ox2=Math.round(W2*0.06),oy2=H2-H2*0.12,scX=(W2-ox2-10)/2.8,scY=(H2*0.8)/7;
+  clr(r2);
+  gridH(ct2,oy2,[2,4,6],scY);
+  axes(ct2,ox2,oy2);
+
+  const bases=[{b:1.5,c:C.violet+'77'},{b:2,c:C.cyan+'66'},{b:Math.E,c:C.gold},{b:3,c:C.rose+'77'}];
+  bases.forEach(({b,c})=>{
+    const isE=Math.abs(b-Math.E)<0.01;
+    curveSegment(ct2,x=>Math.pow(b,x),ox2,oy2,scX,scY,0,2.7,0.02,isE?C.goldA(0.2):'',isE?9:0);
+    curveSegment(ct2,x=>Math.pow(b,x),ox2,oy2,scX,scY,0,2.7,0.02,c,isE?3:1.5);
+    if(!isE){
+      ct2.setLineDash([2,4]);
+      curveSegment(ct2,x=>Math.pow(b,x)*Math.log(b),ox2,oy2,scX,scY,0,2.7,0.02,c.slice(0,-2)+'33',1);
+      ct2.setLineDash([]);
+    }
+  });
+
+  const xN=Math.min((a%(Math.PI*2))/(Math.PI*2)*2.5,2.65);
+  vline(ct2,ox2+xN*scX,H2,C.white+'22',[2,3]);
+  dot(ct2,ox2+xN*scX,oy2-Math.min(Math.exp(xN),7)*scY,5,C.gold,C.goldA(0.2),10);
+
+  lbl(ct2,'eˣ: f = f\' exactly',W2-W2*0.22,fs2+4,C.gold,fs2);
+  lbl(ct2,'others: f\'= f·ln(a)',W2-W2*0.22,fs2*2+6,C.mid,fs2*0.85);
+}
+
+// ── Fig 3: Integral ───────────────────────────────────────────────────────────
+function drawFig3(a){
+  const r1=ctx('fig3-graph'); if(!r1)return;
+  const [ct,W,H]=r1;
+  const fs=Math.max(8,Math.min(W,H)*0.022);
+  const ox=Math.round(W*0.07),oy=H*0.72,scX=(W-ox-10)/(Math.PI*0.58),scY=H*0.17;
+  clr(r1);
+  gridH(ct,oy,[1,2,3],scY);
+  axes(ct,ox,oy);
+  vline(ct,ox+Math.PI/2*scX,H,C.roseA(0.3),[3,5]);
+  lbl(ct,'π/2',ox+Math.PI/2*scX-8,H-H*0.06,C.rose+'88',fs*0.85);
+
+  const aM=Math.min(a%(Math.PI),Math.PI/2-0.06);
+  ct.beginPath(); ct.moveTo(ox,oy);
+  for(let x=0.01;x<=aM;x+=0.01){
+    const sx=ox+x*scX, sy=oy-Math.min(Math.tan(x),8)*scY;
+    ct.lineTo(sx,sy);
+  }
+  ct.lineTo(ox+aM*scX,oy); ct.closePath();
+  ct.fillStyle=C.violetA(0.18); ct.fill();
+
+  curveSegment(ct,x=>-Math.log(Math.cos(x)),ox,oy,scX,scY,0.01,Math.PI/2-0.04,0.008,C.cyanA(0.15),7);
+  curveSegment(ct,x=>-Math.log(Math.cos(x)),ox,oy,scX,scY,0.01,Math.PI/2-0.04,0.008,C.cyan,2);
+  curveSegment(ct,x=>Math.tan(x),ox,oy,scX,scY,0.01,Math.PI/2-0.04,0.008,C.goldA(0.15),7);
+  curveSegment(ct,x=>Math.tan(x),ox,oy,scX,scY,0.01,Math.PI/2-0.04,0.008,C.gold,2.5);
+
+  const tsx=ox+aM*scX;
+  vline(ct,tsx,H,C.white+'22',[2,3]);
+  dot(ct,tsx,oy-Math.tan(aM)*scY,5,C.gold,C.goldA(0.2),10);
+  const lnV=-Math.log(Math.cos(aM));
+  dot(ct,tsx,oy-Math.min(lnV,8)*scY,5,C.cyan,C.cyanA(0.2),10);
+  lbl(ct,'tan(θ)',W-W*0.09,fs+4,C.gold,fs);
+  lbl(ct,'−ln|cos θ|',W-W*0.11,fs*2+6,C.cyan,fs);
+  lbl(ct,`∫ = ${lnV.toFixed(4)}`,ox,fs+4,C.cyan,fs);
+
+  // Spiral
+  const r2=ctx('fig3-spiral'); if(!r2)return;
+  const [ct2,W2,H2]=r2; const cx=W2/2,cy=H2/2,R=Math.min(W2,H2)*0.3;
+  clr(r2);
+  [R*0.5,R,R*1.5].forEach(r=>{ct2.beginPath();ct2.arc(cx,cy,r,0,Math.PI*2);ct2.strokeStyle=C.grid;ct2.lineWidth=1;ct2.stroke();});
+  axes(ct2,cx,cy);
+
+  const b=0.19, sweep=Math.min(a*1.2,Math.PI*2.5);
+  ct2.beginPath(); let f2=true;
+  for(let t=0;t<=sweep;t+=0.02){
+    const r2r=Math.min(R*0.09*Math.exp(b*t),R*2);
+    const sx=cx+r2r*Math.cos(t-Math.PI/2),sy=cy+r2r*Math.sin(t-Math.PI/2);
+    f2?(ct2.moveTo(sx,sy),f2=false):ct2.lineTo(sx,sy);
+  }
+  ct2.strokeStyle=C.cyanA(0.2); ct2.lineWidth=7; ct2.stroke();
+  ct2.beginPath(); f2=true;
+  for(let t=0;t<=sweep;t+=0.02){
+    const r2r=Math.min(R*0.09*Math.exp(b*t),R*2);
+    const sx=cx+r2r*Math.cos(t-Math.PI/2),sy=cy+r2r*Math.sin(t-Math.PI/2);
+    f2?(ct2.moveTo(sx,sy),f2=false):ct2.lineTo(sx,sy);
+  }
+  ct2.strokeStyle=C.cyan; ct2.lineWidth=2; ct2.stroke();
+  ct2.beginPath(); ct2.arc(cx,cy,R,0,Math.PI*2); ct2.strokeStyle=C.goldA(0.4); ct2.lineWidth=1.5; ct2.stroke();
+  dot(ct2,cx,cy,3,C.mid,'',0);
+  const fs2=Math.max(8,Math.min(W2,H2)*0.022);
+  lbl(ct2,'ln spiral — e is the scale',W2*0.015,fs2+4,C.cyan,fs2);
+}
+
+// ── Fig 4: Taylor ─────────────────────────────────────────────────────────────
+function drawFig4(a){
+  const terms=1+Math.floor(((Math.sin(a*0.25)+1)/2)*6);
+  const r1=ctx('fig4-circle'); if(!r1)return;
+  const [ct,W,H]=r1; const cx=W/2,cy=H/2,R=Math.min(W,H)*0.36;
+  const fs=Math.max(9,Math.min(W,H)*0.022);
+  clr(r1);
+  ct.beginPath(); ct.arc(cx,cy,R,0,Math.PI*2); ct.strokeStyle=C.grid; ct.lineWidth=1; ct.stroke();
+  axes(ct,cx,cy);
+
+  const angle=a%(Math.PI*2);
+  const ex=cx+R*Math.cos(-Math.PI/2+angle), ey=cy+R*Math.sin(-Math.PI/2+angle);
+
+  let re=0,im=0,fac=1;
+  const pts=[[cx,cy]];
+  for(let n=0;n<terms;n++){
+    if(n>0)fac*=n;
+    const xn=Math.pow(angle,n)/fac;
+    const im4=n%4;
+    if(im4===0)re+=xn; else if(im4===1)im+=xn; else if(im4===2)re-=xn; else im-=xn;
+    pts.push([cx+re*R,cy-im*R]);
+  }
+
+  const tc2=['#e2b84a','#f0607c','#2ed8b4','#a882f0','#5ed48a','#e2b84a','#f0607c'];
+  ct.beginPath(); ct.moveTo(pts[0][0],pts[0][1]);
+  pts.forEach(([x,y])=>ct.lineTo(x,y));
+  ct.strokeStyle=C.goldA(0.4); ct.lineWidth=1.5; ct.stroke();
+  pts.forEach(([x,y],i)=>dot(ct,x,y,3,tc2[i%tc2.length],'',0));
+
+  const fx=cx+re*R, fy=cy-im*R;
+  ct.strokeStyle=C.white+'22'; ct.lineWidth=1; ct.setLineDash([2,3]);
+  ct.beginPath(); ct.moveTo(fx,fy); ct.lineTo(ex,ey); ct.stroke(); ct.setLineDash([]);
+  dot(ct,ex,ey,7,C.cyan,C.cyanA(0.2),14);
+  dot(ct,fx,fy,5,C.gold,C.goldA(0.2),10);
+  dot(ct,cx,cy,3,C.mid,'',0);
+  const err=Math.sqrt((fx-ex)**2+(fy-ey)**2)/R;
+  lbl(ct,`n=${terms} terms`,W*0.015,H*0.06,C.gold,fs);
+  lbl(ct,`err=${err.toFixed(4)}`,W*0.015,H*0.11,C.cyan,fs*0.9);
+
+  const r2=ctx('fig4-graph'); if(!r2)return;
+  const [ct2,W2,H2]=r2;
+  const fs2=Math.max(8,Math.min(W2,H2)*0.022);
+  const ox4=Math.round(W2*0.06),oy4=H2/2,scX4=(W2-ox4-10)/(Math.PI*1.5),scY4=H2*0.32;
+  clr(r2);
+  axes(ct2,ox4,oy4);
+  curveSegment(ct2,x=>Math.sin(x),ox4,oy4,scX4,scY4,-Math.PI*1.4,Math.PI*1.4,0.02,C.cyan,2);
+
+  [[1,C.rose+'88'],[3,C.violet+'88'],[5,C.green+'88']].forEach(([nt,col])=>{
+    curveSegment(ct2,x=>{
+      let s=0,f2=1,sg=1;
+      for(let k=0;k<nt;k++){if(k>0)f2*=(2*k)*(2*k+1);s+=sg*Math.pow(x,2*k+1)/f2;sg*=-1;}
+      return s;
+    },ox4,oy4,scX4,scY4,-Math.PI*1.4,Math.PI*1.4,0.02,col,1.5);
+  });
+
+  lbl(ct2,'sin(x) exact',W2-W2*0.14,fs2+4,C.cyan,fs2);
+  lbl(ct2,'n=1,3,5 approx',W2-W2*0.15,fs2*2+6,C.rose,fs2);
+}
+
+// ── Fig 5: Chain + Product ────────────────────────────────────────────────────
+function drawFig5(a){
+  // Chain
+  const r1=ctx('fig5-chain'); if(!r1)return;
+  const [ct,W,H]=r1; const cx=W*0.3,cy=H/2,R=Math.min(W,H)*0.22;
+  const fs=Math.max(8,Math.min(W,H)*0.022);
+  clr(r1);
+  axes(ct,cx,cy,C.dim);
+
+  const gA=-Math.PI/2+a;
+  ct.beginPath(); ct.arc(cx,cy,R,-Math.PI/2,gA,false);
+  ct.strokeStyle=C.goldA(0.25); ct.lineWidth=5; ct.stroke();
+  ct.beginPath(); ct.arc(cx,cy,R,-Math.PI/2,gA,false);
+  ct.strokeStyle=C.gold; ct.lineWidth=2; ct.stroke();
+
+  const gx=cx+R*Math.cos(gA), gy=cy+R*Math.sin(gA);
+  ct.beginPath(); ct.moveTo(cx,cy); ct.lineTo(gx,gy); ct.strokeStyle=C.gold; ct.lineWidth=1.5; ct.stroke();
+  dot(ct,gx,gy,5,C.gold,C.goldA(0.15),10);
+
+  const R2=R*0.56, cA=-Math.PI/2+a*2;
+  ct.beginPath(); ct.arc(gx,gy,R2,-Math.PI/2,cA,false);
+  ct.strokeStyle=C.cyanA(0.25); ct.lineWidth=5; ct.stroke();
+  ct.beginPath(); ct.arc(gx,gy,R2,-Math.PI/2,cA,false);
+  ct.strokeStyle=C.cyan; ct.lineWidth=2; ct.stroke();
+  const fx2=gx+R2*Math.cos(cA), fy2=gy+R2*Math.sin(cA);
+  ct.beginPath(); ct.moveTo(gx,gy); ct.lineTo(fx2,fy2); ct.strokeStyle=C.cyan; ct.lineWidth=1.5; ct.stroke();
+  dot(ct,fx2,fy2,5,C.cyan,C.cyanA(0.15),10);
+
+  const arL=R*0.35, arA=cA+Math.PI/2;
+  const ax2=fx2+arL*Math.cos(arA), ay2=fy2+arL*Math.sin(arA);
+  ct.beginPath(); ct.moveTo(fx2,fy2); ct.lineTo(ax2,ay2); ct.strokeStyle=C.rose; ct.lineWidth=2; ct.stroke();
+  dot(ct,ax2,ay2,4,C.rose,C.roseA(0.2),8);
+
+  dot(ct,cx,cy,3,C.mid,'',0);
+  lbl(ct,'g(x)',cx-18,cy-R-8,C.gold,fs);
+  lbl(ct,'f(g)',gx+R2+4,gy,C.cyan,fs);
+  lbl(ct,"f'·g'",ax2+4,ay2,C.rose,fs);
+  lbl(ct,'d/dx f(g) = f\'(g)·g\'',W*0.015,H-H*0.06,C.mid,fs);
+
+  // Product
+  const r2=ctx('fig5-product'); if(!r2)return;
+  const [ct2,W2,H2]=r2;
+  clr(r2);
+
+  const f=0.3+0.45*Math.sin(a*0.4+0.5);
+  const g2=0.25+0.4*Math.cos(a*0.35+1.2);
+  const df=0.45*Math.cos(a*0.4+0.5)*0.4*0.06;
+  const dg=-0.4*Math.sin(a*0.35+1.2)*0.35*0.06;
+
+  const scl=Math.min(W2,H2)*0.68;
+  const ox2=(W2-scl)/2+scl*0.08, oy2=(H2-scl)/2+scl*0.1;
+  const fw=f*scl, gh=g2*scl;
+  const dfw=Math.abs(df)*scl*6, dgh=Math.abs(dg)*scl*6;
+
+  // Main rect
+  ct2.fillStyle=C.goldA(0.1); ct2.fillRect(ox2,oy2+scl-gh,fw,gh);
+  ct2.strokeStyle=C.gold; ct2.lineWidth=2; ct2.strokeRect(ox2,oy2+scl-gh,fw,gh);
+
+  // f'g strip
+  ct2.fillStyle=C.cyanA(0.25); ct2.fillRect(ox2,oy2+scl-gh-dfw,fw,dfw);
+  ct2.strokeStyle=C.cyan; ct2.lineWidth=1; ct2.strokeRect(ox2,oy2+scl-gh-dfw,fw,dfw);
+
+  // fg' strip
+  ct2.fillStyle=C.roseA(0.25); ct2.fillRect(ox2+fw,oy2+scl-gh,dgh,gh);
+  ct2.strokeStyle=C.rose; ct2.lineWidth=1; ct2.strokeRect(ox2+fw,oy2+scl-gh,dgh,gh);
+
+  // Corner (discarded)
+  ct2.fillStyle='rgba(60,60,80,0.2)'; ct2.fillRect(ox2+fw,oy2+scl-gh-dfw,dgh,dfw);
+  ct2.strokeStyle=C.mid+'88'; ct2.lineWidth=1; ct2.setLineDash([2,3]);
+  ct2.strokeRect(ox2+fw,oy2+scl-gh-dfw,dgh,dfw); ct2.setLineDash([]);
+
+  const fs2=Math.max(8,Math.min(W2,H2)*0.022);
+  lbl(ct2,'f·g',ox2+fw*0.35,oy2+scl-gh/2,C.gold,fs2*1.1);
+  lbl(ct2,"f'g",ox2+fw*0.35,oy2+scl-gh-dfw/2+3,C.cyan,fs2);
+  lbl(ct2,"fg'",ox2+fw+dgh/2-4,oy2+scl-gh/2,C.rose,fs2);
+  lbl(ct2,"f'g'dθ²",ox2+fw+2,oy2+scl-gh-dfw-2,C.mid,fs2*0.85);
+  lbl(ct2,'(fg)\' = f\'g + fg\'',W2*0.015,H2-H2*0.06,C.mid,fs2);
+}
+
+// ── Fig 6: Final full ─────────────────────────────────────────────────────────
+function drawFig6(a){
+  const r1=ctx('fig6-main'); if(!r1)return;
+  const [ct,W,H]=r1;
+  const fs=Math.max(8,Math.min(W,H)*0.022);
+  const ox=Math.round(W*0.06),oy=H/2,scX=(W-ox-10)/(Math.PI*2.6),scY=H*0.09;
+  clr(r1);
+
+  gridH(ct,oy,[-4,-2,2,4],scY);
+  axes(ct,ox,oy);
+
+  // Asymptotes
+  [0.5,1.5,2.5].forEach(m=>{
+    vline(ct,ox+m*Math.PI*scX,H,C.roseA(0.2),[3,6]);
+    lbl(ct,['π/2','3π/2','5π/2'][Math.round(m*2-1)||0]||'',ox+m*Math.PI*scX-10,H-H*0.04,C.rose+'66',fs*0.85);
+  });
+
+  // Curves: tan, sec², integral, eⁱˣ components
+  for(let p=0;p<2;p++){
+    curveSegment(ct,x=>Math.tan(x),ox+Math.PI*p*scX,oy,scX,scY,0.01,Math.PI/2-0.04,0.01,C.goldA(0.12),6);
+    curveSegment(ct,x=>Math.tan(x),ox+Math.PI*p*scX,oy,scX,scY,0.01,Math.PI/2-0.04,0.01,C.gold,2.5);
+    curveSegment(ct,x=>1/Math.pow(Math.cos(x),2),ox+Math.PI*p*scX,oy,scX,scY,0.01,Math.PI/2-0.05,0.01,C.roseA(0.1),5);
+    curveSegment(ct,x=>1/Math.pow(Math.cos(x),2),ox+Math.PI*p*scX,oy,scX,scY,0.01,Math.PI/2-0.05,0.01,C.rose,1.5);
+  }
+  curveSegment(ct,x=>-Math.log(Math.cos(x)),ox,oy,scX,scY,0.01,Math.PI/2-0.04,0.01,C.cyanA(0.12),6);
+  curveSegment(ct,x=>-Math.log(Math.cos(x)),ox,oy,scX,scY,0.01,Math.PI/2-0.04,0.01,C.cyan,2);
+  curveSegment(ct,x=>Math.cos(x),ox,oy,scX,scY,0,Math.PI*2.5,0.02,C.violetA(0.12),4);
+  curveSegment(ct,x=>Math.cos(x),ox,oy,scX,scY,0,Math.PI*2.5,0.02,C.violet,1.5);
+
+  // Current marker
+  const aM=a%(Math.PI*2.5);
+  const tsx=ox+aM*scX;
+  vline(ct,tsx,H,C.white+'22',[2,3]);
+
+  // Legend
+  const items=[
+    {c:C.gold,l:'tan(x) — operational map'},
+    {c:C.rose,l:'sec²(x) — escape velocity'},
+    {c:C.cyan,l:'−ln|cos| — integral / e emerges'},
+    {c:C.violet,l:'cos(x) — real part of eⁱˣ'},
+  ];
+  const lgX=Math.round(W*0.82);
+  items.forEach(({c,l},i)=>{
+    ct.fillStyle=c; ct.fillRect(lgX,14+i*14,8,2);
+    lbl(ct,l,lgX+12,17+i*14,c+'cc',fs*0.85);
+  });
+}
+
+// ── Main render loop ──────────────────────────────────────────────────────────
+function render(){
+  const c=document.getElementById('fig1-circle');
+  if(c&&c.offsetWidth>0){
+    drawFig1(T);
+    drawFig2(T);
+    drawFig3(T);
+    drawFig4(T);
+    drawFig5(T);
+    drawFig6(T);
+  }
+  T+=SP;
+  requestAnimationFrame(render);
+}
+
+render();
+
+// ── Drag-to-scroll on canvases ────────────────────────────────────────────────
+(()=>{
+  let dragging=false, lastY=0;
+
+  document.addEventListener('mousedown', e=>{
+    if(e.target.tagName==='CANVAS'){
+      dragging=true; lastY=e.clientY;
+      e.preventDefault();
+    }
+  });
+  document.addEventListener('mousemove', e=>{
+    if(!dragging)return;
+    window.scrollBy(0, lastY-e.clientY);
+    lastY=e.clientY;
+  });
+  document.addEventListener('mouseup', ()=>{ dragging=false; });
+  document.addEventListener('mouseleave', ()=>{ dragging=false; });
+
+  // Touch drag-to-scroll (single finger)
+  let touchStartY=0;
+  document.addEventListener('touchstart', e=>{
+    if(e.target.tagName==='CANVAS'&&e.touches.length===1)
+      touchStartY=e.touches[0].clientY;
+  },{passive:true});
+  document.addEventListener('touchmove', e=>{
+    if(e.target.tagName==='CANVAS'&&e.touches.length===1){
+      window.scrollBy(0, touchStartY-e.touches[0].clientY);
+      touchStartY=e.touches[0].clientY;
+      e.preventDefault();
+    }
+  },{passive:false});
+})();
+
+// ── Zoom (ctrl+wheel or pinch) per viz-block ──────────────────────────────────
+// Zoom is applied per-frame inside ctx() via canvas 2D transform — crisp redraw every frame.
+(()=>{
+  function setBlockZoom(block,z){
+    VIZ_ZOOM.set(block, Math.max(0.25,Math.min(8,z)));
+  }
+
+  document.querySelectorAll('.viz-block').forEach(block=>{
+    const z=()=>VIZ_ZOOM.get(block)||1;
+
+    // ctrl/cmd + wheel to zoom
+    block.addEventListener('wheel', e=>{
+      if(!e.ctrlKey&&!e.metaKey)return;
+      e.preventDefault();
+      setBlockZoom(block, z()*(e.deltaY<0?1.12:1/1.12));
+    },{passive:false});
+
+    // pinch-to-zoom (touch)
+    let lastDist=null;
+    block.addEventListener('touchstart', e=>{
+      if(e.touches.length===2)
+        lastDist=Math.hypot(e.touches[1].clientX-e.touches[0].clientX,
+                            e.touches[1].clientY-e.touches[0].clientY);
+    },{passive:true});
+    block.addEventListener('touchmove', e=>{
+      if(e.touches.length===2&&lastDist!==null){
+        e.preventDefault();
+        const d=Math.hypot(e.touches[1].clientX-e.touches[0].clientX,
+                           e.touches[1].clientY-e.touches[0].clientY);
+        setBlockZoom(block, z()*(d/lastDist));
+        lastDist=d;
+      }
+    },{passive:false});
+    block.addEventListener('touchend', e=>{
+      if(e.touches.length<2)lastDist=null;
+    },{passive:true});
+
+    // double-click resets to 1×
+    block.addEventListener('dblclick', ()=>VIZ_ZOOM.delete(block));
+  });
+})();
+
+// ── Intersection observer for section fade-in ──────────────────────────────
+if('IntersectionObserver' in window){
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting) e.target.style.opacity='1';
+    });
+  },{threshold:0.1});
+  document.querySelectorAll('section').forEach(s=>{
+    s.style.opacity='0';
+    s.style.transition='opacity 0.8s ease';
+    obs.observe(s);
+  });
+}
+</script>
+
+</body>
+</html>
